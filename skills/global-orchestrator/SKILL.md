@@ -1,6 +1,6 @@
 ---
 name: global-orchestrator
-description: Shared AI workflow orchestrator for every user task. Use at the start of work to inspect prompt quality, choose between full orchestration and user-approved fast path, trigger brainstorming/planning/debugging/review skills, enforce verification before completion, run independent review when required, and decide whether to capture lessons with Compound/GStack.
+description: Shared AI workflow orchestrator for every user task. Lane 1 follows intake -> prompt check -> Sol mini-contract -> READY_FOR_LUNA -> Luna -> narrow verify -> self-review -> final; Lane 2/3 use the full plan and user-approved plan review. The skill also routes brainstorming, debugging, independent review, and learning.
 ---
 
 # Global Orchestrator
@@ -11,13 +11,16 @@ Use this skill as the first workflow layer for user work. It does not replace
 Superpowers, GStack, or Compound Engineering. It routes to them in a predictable
 order and prevents weak prompts from turning directly into implementation.
 
-Default to full orchestration. Use fast path only after explaining why it is
-safe and receiving user approval.
+Default to full orchestration for non-trivial work. Safe-local Lane 1 product
+code edits use the Sol-owned compact contract gate below; reduced Lane 2 routes
+with a meaningful design or verification choice still require user approval.
 
 ## State Machine
 
 Follow this flow unless the user explicitly asks for a status-only answer or a
 read-only explanation.
+
+Lane 2/3 full route:
 
 ```text
 intake
@@ -33,8 +36,32 @@ intake
   -> final-report
 ```
 
+Lane 1 code-edit route:
+
+```text
+intake -> prompt check -> Sol mini-contract -> READY_FOR_LUNA -> Luna -> narrow verify -> self-review -> final
+```
+
+The full plan and user-approved plan review sequence applies to Lane 2/3. Lane
+1 proceeds only after the Sol mini-contract and `READY_FOR_LUNA` gate.
+
 For details, read `references/workflow-state-machine.md` when starting a
 non-trivial task.
+
+Lane 1 code-edit gate:
+
+```text
+Lane 1 code-edit gate
+-> Sol design owner (gpt-5.6-sol / high) writes the compact mini-contract
+-> contract contains Status: approved-for-implementation and every required field
+-> Sol concludes READY_FOR_LUNA
+-> Luna xhigh may be delegated
+-> product code edit may begin
+```
+
+The Sol contract decision is not a separate user approval ceremony for
+safe-local code edits. prose-only, formatting-only, and read-only work is
+outside the Lane 1 code-edit gate.
 
 ## Intake
 
@@ -81,7 +108,7 @@ You may propose fast path only when all are true:
 - no meaningful product/design/architecture choice is hidden
 - verification is simple and available
 
-Always ask the user before fast path:
+For reduced Lane 2 fast path, ask the user before proceeding:
 
 ```text
 This looks small enough for fast path because <reason>.
@@ -89,7 +116,9 @@ I would skip full brainstorming/planning, make the narrow change, run <check>,
 and do a short review pass. Proceed with fast path?
 ```
 
-If the user does not approve, use full orchestration. Read
+If the user does not approve a reduced Lane 2 route, use full orchestration.
+Lane 1 code edits instead require the exact Sol contract markers and
+`READY_FOR_LUNA` before Luna delegation or product code edit. Read
 `references/fast-path-policy.md` for examples.
 
 ## Skill Routing
@@ -98,8 +127,8 @@ Use existing skills rather than duplicating them:
 
 - New feature, behavior change, unclear request: Superpowers brainstorming.
 - Approved design moving to implementation: Superpowers writing-plans.
-- Before implementing a non-trivial plan: recommend a GStack plan review and
-  ask for approval.
+- Before implementing a non-trivial Lane 2/3 plan: recommend a GStack plan
+  review and ask for approval.
 - Bug or failing test: Superpowers systematic-debugging or GStack investigate.
 - Test-first feature or bug fix: Superpowers test-driven-development.
 - UI/web QA: GStack qa/qa-only or Compound frontend/design review skills.
@@ -112,10 +141,12 @@ Use existing skills rather than duplicating them:
 Project-specific adapters may refine this routing with exact commands and
 risk lists.
 
-## Plan Review Recommendation Gate
+## Lane 2/3 Plan Review Recommendation Gate
 
-After a plan is drafted and before implementation, recommend the most relevant
-GStack plan review skill. Do not run it automatically. Ask the user first.
+For Lane 2/3, after a plan is drafted and before implementation, recommend the
+most relevant GStack plan review skill. Do not run it automatically. Ask the
+user first. Lane 1 uses the Sol mini-contract and `READY_FOR_LUNA` instead of a
+full plan or user-approved plan review.
 
 Use this wording:
 
@@ -137,8 +168,9 @@ Choose:
 - `gstack-autoplan`: broad, ambiguous, high-risk, cross-cutting, or multi-review
   work where several lenses are needed.
 
-If the work is fast-path approved, simple documentation, typo-only, or a small
-read-only task, state that plan review is not recommended and why.
+If reduced Lane 2/3 work is fast-path approved, or the task is simple
+documentation, typo-only, or a small read-only task, state that plan review is
+not recommended and why. Lane 1 already follows the Sol mini-contract route.
 
 ## Execution Rules
 

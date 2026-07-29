@@ -103,6 +103,11 @@ vendored Superpowers, gstack, Compound Engineering skill 파일을 직접 수정
 - `superpowers-compound-review-loop` skill 존재 여부
 - Compound Engineering agents 존재 여부
 
+`scripts/install.ps1`는 custom skill directory를 재귀 복사하므로
+`skills/global-orchestrator/references/implementation-contract.md`도 함께
+설치됩니다. 이 reference 포함은 설치 스크립트의 별도 검증 bullet이 아니라
+재귀 복사 범위로 보장됩니다.
+
 ## Windows 설치 메모
 
 설치 스크립트는 Windows PowerShell 환경에서 반복 실행해도 동작하도록 설계합니다.
@@ -153,26 +158,39 @@ Copy-Item "$skills\projects\yjlaser\docs\*.md" "$project\docs" -Force
 
 ## 운영 흐름
 
-일반적인 비 trivial 작업은 아래 순서로 진행합니다.
+Lane 1 safe-local 제품 코드 편집과 Lane 2/3 작업은 서로 다른 경로를
+사용합니다.
 
 ```text
-요청 접수
-→ 프롬프트 품질/모호성/위험도 확인
-→ 브레인스토밍 또는 사용자 승인 fast path
-→ 계획 수립
-→ GStack 계획 리뷰 추천 및 사용자 승인
-→ 구현
-→ 검증
-→ 별도 reviewer agent 검수 또는 fresh-context 리뷰
-→ Compound/GStack learning 판단
-→ 완료 보고
+Lane 1:
+intake -> prompt check -> Sol mini-contract -> READY_FOR_LUNA -> Luna -> narrow verify -> self-review -> final
+
+Lane 2/3:
+intake -> prompt-quality-check -> clarify/brainstorm -> plan -> recommend-plan-review -> user-approved-plan-review -> execute -> verify -> review -> compound/learning -> final
 ```
 
-`global-orchestrator`는 이 순서를 공통 하네스로 강제합니다. 작은 작업은
-fast path로 처리할 수 있지만, 매번 사용자 승인을 먼저 받아야 합니다.
+`global-orchestrator`는 두 경로를 공통 하네스로 강제합니다. Lane 1은 Sol
+설계 소유자가 compact contract를 완성하고 `READY_FOR_LUNA`로 승인한 뒤
+진행하며 별도 사용자 승인 ceremony는 필요하지 않습니다. 전체 plan과
+user-approved plan review 순서는 Lane 2/3-only이며, 의미 있는 설계나 검증
+선택이 남은 reduced Lane 2 fast path도 사용자 승인을 받습니다.
 
-계획이 필요한 작업에서는 구현 전에 가장 적합한 GStack 계획 리뷰를 추천하고
-사용자 승인을 받습니다.
+Lane 1 code-edit gate:
+
+```text
+Lane 1 code-edit gate
+-> Sol design owner (gpt-5.6-sol / high) writes the compact mini-contract
+-> contract contains Status: approved-for-implementation and every required field
+-> Sol concludes READY_FOR_LUNA
+-> Luna xhigh may be delegated
+-> product code edit may begin
+```
+
+prose-only, formatting-only, and read-only work is outside this code-edit gate.
+
+Lane 2/3 계획 작업에서는 구현 전에 가장 적합한 GStack 계획 리뷰를 추천하고
+사용자 승인을 받습니다. Lane 1에는 이 full plan/user-approved review 단계가
+적용되지 않습니다.
 
 ```text
 추천하는 계획 리뷰는 `<skill>`입니다. 이유는 <reason>입니다.

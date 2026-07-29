@@ -32,12 +32,38 @@ Default to brainstorming for:
 - multi-step work
 - anything with user-visible impact
 
-Tiny tasks may use fast path only after user approval.
+Tiny Lane 1 product code edits use the Sol-owned compact contract gate; a
+reduced Lane 2 route with a meaningful design or verification choice still
+requires user approval.
+
+Lane 1 code-edit gate:
+
+```text
+Lane 1 code-edit gate
+-> Sol design owner (gpt-5.6-sol / high) writes the compact mini-contract
+-> contract contains Status: approved-for-implementation and every required field
+-> Sol concludes READY_FOR_LUNA
+-> Luna xhigh may be delegated
+-> product code edit may begin
+```
+
+The Sol contract decision is not a separate user approval ceremony for
+safe-local code edits. prose-only, formatting-only, and read-only work is
+outside the Lane 1 code-edit gate.
+
+Lane 1 code-edit route:
+
+```text
+intake -> prompt check -> Sol mini-contract -> READY_FOR_LUNA -> Luna -> narrow verify -> self-review -> final
+```
+
+The full plan and user-approved plan review sequence below applies only to
+Lane 2/3. Lane 1 uses the compact Sol contract and `READY_FOR_LUNA` instead.
 
 ## 4. Plan
 
-When the design is approved, create or follow an implementation plan. The plan
-must include:
+For Lane 2/3, when the design is approved, create or follow an implementation
+plan. The plan must include:
 
 - files/modules likely touched
 - validation commands
@@ -45,10 +71,12 @@ must include:
 - risk gates
 - documentation or learning updates
 
-## 5. Recommend Plan Review
+## 5. Lane 2/3 Recommend Plan Review
 
-Before implementation, recommend the GStack plan review that best matches the
-work. Ask for approval before running it.
+For Lane 2/3, before implementation, recommend the GStack plan review that best
+matches the work. Ask for approval before running it. Lane 1 does not use this
+full plan or user-approved plan review; it proceeds after the Sol mini-contract
+and `READY_FOR_LUNA` gate.
 
 Recommendation wording:
 
