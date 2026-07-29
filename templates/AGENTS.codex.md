@@ -36,9 +36,26 @@ review skill and ask the user before running it:
 > 추천하는 계획 리뷰는 `<skill>`입니다. 이유는 <reason>입니다.
 > 이 리뷰를 먼저 진행할까요?
 
-Fast path is allowed only when the work is small, low-risk, clear, and local,
-and only after asking the user for approval. If the user does not approve fast
-path, use the full workflow. Risky work never uses fast path.
+Fast path is allowed only when the work is small, low-risk, clear, and local.
+For a Lane 1 product code edit, the Sol design owner must complete the compact
+contract gate below; a reduced Lane 2 route with a meaningful design or
+verification choice still requires user approval. Risky work never uses fast
+path.
+
+Lane 1 code-edit gate:
+
+```text
+Lane 1 code-edit gate
+-> Sol design owner (gpt-5.6-sol / high) writes the compact mini-contract
+-> contract contains Status: approved-for-implementation and every required field
+-> Sol concludes READY_FOR_LUNA
+-> Luna xhigh may be delegated
+-> product code edit may begin
+```
+
+The Sol contract decision is not a separate user approval ceremony for
+safe-local code edits. prose-only, formatting-only, and read-only work is
+outside the Lane 1 code-edit gate.
 
 ## Mandatory Workflow Role Separation
 

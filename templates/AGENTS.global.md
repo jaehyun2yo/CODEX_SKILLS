@@ -16,10 +16,27 @@ The orchestrator is the common workflow harness for all projects:
   review skill and ask the user before running it;
 - run implementation, verification, independent review, learning capture, and
   final reporting in that order;
-- treat fast path as an exception that always requires user approval;
+- use Sol approval for the safe-local Lane 1 code-edit gate; reduced Lane 2
+  routes with a meaningful design or verification choice still require user
+  approval;
 - block fast path for risky work such as production data, secrets, deploys,
   migrations, destructive changes, real external API side effects, billing, or
   user/customer communications.
+
+Lane 1 code-edit gate:
+
+```text
+Lane 1 code-edit gate
+-> Sol design owner (gpt-5.6-sol / high) writes the compact mini-contract
+-> contract contains Status: approved-for-implementation and every required field
+-> Sol concludes READY_FOR_LUNA
+-> Luna xhigh may be delegated
+-> product code edit may begin
+```
+
+This Sol contract decision is not a separate user approval ceremony for
+safe-local code edits. prose-only, formatting-only, and read-only work is
+outside the Lane 1 code-edit gate.
 
 If another skill also applies, use `global-orchestrator` first to choose the
 route, then invoke the more specific skill.
